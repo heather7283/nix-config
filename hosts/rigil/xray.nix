@@ -67,6 +67,18 @@ let
        }
       },
       {
+       "tag": "soulseek-in",
+       "protocol": "tunnel",
+       "listen": "::",
+       "port": 50300,
+       "settings": {
+        "allowedNetwork": "tcp",
+        "rewriwteAddress": "127.0.0.1",
+        "rewritePort": 50300,
+        "followRedirect": false
+       }
+      },
+      {
        "tag": "vless-in",
        "protocol": "vless",
        "listen": "0.0.0.0",
@@ -191,6 +203,16 @@ let
         "outboundTag": "direct-out"
        },
        {
+        "ruleTag": "vless-route-0002-direct",
+        "vlessRoute": 2,
+        "outboundTag": "direct-out"
+       },
+       {
+        "ruleTag": "soulseek-in-fa506ih-out",
+        "inboundTag": [ "soulseek-in" ],
+        "outboundTag": "fa506ih-out"
+       },
+       {
         "ruleTag": "socks-in-warp-out",
         "inboundTag": [ "socks-in" ],
         "outboundTag": "warp-out"
@@ -224,11 +246,6 @@ let
        {
         "ruleTag": "warp-domains",
         "domain": [ "geosite:category-ru" ],
-        "outboundTag": "warp-out"
-       },
-       {
-        "ruleTag": "warp-vless-route-0001",
-        "vlessRoute": 1,
         "outboundTag": "warp-out"
        }*/
       ]
@@ -313,7 +330,7 @@ in {
   };
 
   networking = {
-    firewall.allowedTCPPorts = [ 443 8443 ];
+    firewall.allowedTCPPorts = [ 443 8443 50300 ];
     firewall.allowedUDPPorts = [ 53 ];
     nftables.tables.xray-443-redirect = {
       family = "inet";
