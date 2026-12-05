@@ -100,6 +100,15 @@ in {
         "qlog_log_until": null
       }
     '';
+    script-up = with pkgs; writeShellApplication {
+      name = "cf-warp-up.sh";
+      runtimeInputs = [ iproute2 nftables cloudflare-warp coreutils ];
+      text = ''
+        echo 'nameserver 1.1.1.1' >/etc/resolv.conf
+        ln -s ${nftables}/bin/nft /usr/sbin/nft
+        exec warp-svc
+      '';
+    };
   in {
     after = [ "cf-warp-netns.service" ];
     requires = [ "cf-warp-netns.service" ];
@@ -113,9 +122,10 @@ in {
 
     serviceConfig = {
       Type = "simple";
-      ExecStart = "${pkgs.cloudflare-warp}/bin/warp-svc";
+      ExecStart = lib.getExe script-up;
       Restart = "always";
       RestartSec = 5;
+      #LogNamespace = "warp";
       LogLevelMax = "warning";
 
       NetworkNamespacePath = "/run/netns/warp";
@@ -137,8 +147,12 @@ in {
       ];
 
       # warp will refuse to connect if it fails to overwrite /etc/resolv.conf,
-      # so give it a tiny writable tmpfs in place of /etc to make it happy
-      TemporaryFileSystem = "/etc:rw,size=4096,mode=777";
+      # so give it a tiny writable tmpfs in place of /etc to make it happy.
+      # it also seems to hardcode /usr/sbin/nft as nft binary path
+      TemporaryFileSystem = [
+        "/etc:rw,size=4096,mode=777"
+        "/usr/sbin:rw,size=4096,mode=777"
+      ];
 
       DynamicUser = true;
       # These are implied by DynamicUser=true
