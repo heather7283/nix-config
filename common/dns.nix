@@ -1,4 +1,4 @@
-{ config, lib, pkgs, ... }:
+{ config, lib, pkgs, hostname, ... }:
 
 let
   if6 = yes: no: if config.networking.enableIPv6 then yes else no;
@@ -27,6 +27,15 @@ in {
       ports.dns = [ "127.0.0.1:53" ] ++ if6 [ "[::1]:53" ] [];
 
       hostsFile.sources = [ "/etc/hosts" ];
+
+      blocking = {
+        denylists.numtide = [ ''
+          # comment for the stupid parser to pick this up as a multiline string
+          *.cache.numtide.com
+        '' ];
+      } // (if hostname != "proxima" then {} else {
+        clientGroupsBlock.default = [ "numtide" ];
+      });
 
       log = {
         level = "warn";
